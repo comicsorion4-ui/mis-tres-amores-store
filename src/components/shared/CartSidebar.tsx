@@ -11,29 +11,24 @@ export function CartSidebar() {
   const totalItems = items.reduce((acc, item) => acc + item.quantity, 0)
 
   // ==========================================
-  // LA MAGIA DE WHATSAPP AÑADIDA AQUÍ
+  // WHATSAPP NUMBER DESDE ENV
   // ==========================================
+  const phoneNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER
+
   const handleWhatsAppCheckout = () => {
     if (items.length === 0) return
 
-    // Reemplaza con el número de la tienda (Código 591 para Bolivia)
-    const phoneNumber = "59170000000" 
-    
-    // Armamos el mensaje
     let message = "Hola *Mis tres amores* ✧, me encantaría realizar el siguiente pedido:\n\n"
     
     items.forEach((item) => {
       message += `▪️ ${item.quantity}x ${item.title} - $${(item.price * item.quantity).toFixed(2)}\n`
     })
 
-    // Usamos tu función getTotal() que ya funciona perfecto
     message += `\n*Total a pagar:* $${getTotal().toFixed(2)}\n\n`
     message += "Quedo atenta/o a los detalles para el pago y el envío. ¡Muchas gracias! ✨"
 
-    // Convertimos el texto para que la URL lo entienda
     const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`
     
-    // Abre WhatsApp en una pestaña nueva
     window.open(whatsappUrl, '_blank')
   }
 
@@ -78,19 +73,12 @@ export function CartSidebar() {
 
                   <div className="flex items-center justify-between mt-2">
                     <div className="flex items-center border border-gray-200 bg-white">
-                      {/* REDUCIR CANTIDAD */}
-                      <button 
-                        onClick={() => updateQuantity(item.id, item.quantity - 1)}
-                        className="px-2 py-1 text-gray-400 hover:text-black"
-                      >
-                        -
-                      </button>
+                      <button onClick={() => updateQuantity(item.id, item.quantity - 1)} className="px-2 py-1 text-gray-400 hover:text-black">-</button>
                       
                       <span className="px-2 text-[10px] font-bold min-w-[1.5rem] text-center">
                         {item.quantity}
                       </span>
 
-                      {/* AUMENTAR CANTIDAD CON VALIDACIÓN DE STOCK */}
                       <button 
                         disabled={item.quantity >= item.stock}
                         onClick={() => updateQuantity(item.id, item.quantity + 1)}
@@ -99,7 +87,6 @@ export function CartSidebar() {
                             ? 'opacity-20 cursor-not-allowed' 
                             : 'text-gray-400 hover:text-black'
                         }`}
-                        title={item.quantity >= item.stock ? "Stock máximo alcanzado" : ""}
                       >
                         +
                       </button>
@@ -107,7 +94,6 @@ export function CartSidebar() {
                     <p className="text-xs font-bold">${(item.price * item.quantity).toFixed(2)}</p>
                   </div>
                   
-                  {/* Aviso pequeño de stock si llega al límite */}
                   {item.quantity >= item.stock && (
                     <p className="text-[8px] text-[var(--accent-rose)] font-bold uppercase tracking-tighter mt-1">
                       Máximo stock disponible
@@ -119,7 +105,6 @@ export function CartSidebar() {
           )}
         </div>
 
-        {/* FOOTER (Subtotal y Pago) */}
         {items.length > 0 && (
           <div className="p-6 border-t border-[var(--accent-champagne)] bg-white">
             <div className="flex justify-between items-center mb-4">
@@ -127,14 +112,13 @@ export function CartSidebar() {
               <span className="text-lg font-bold">${getTotal().toFixed(2)}</span>
             </div>
             
-            {/* EL BOTÓN NUEVO DE WHATSAPP (Mantiene tu diseño base pero le suma el ícono y el hover verde) */}
             <button 
               onClick={handleWhatsAppCheckout}
               className="w-full flex justify-center items-center gap-3 py-4 bg-[var(--brand-black)] text-white text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-[#25D366] transition-all shadow-lg group"
             >
               <span>Pedir por WhatsApp</span>
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" className="transform group-hover:scale-110 transition-transform">
-                <path d="M13.601 2.326A7.854 7.854 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.933 7.933 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.898 7.898 0 0 0 13.6 2.326zM7.994 14.521a6.573 6.573 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.557 6.557 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592zm3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.729.729 0 0 0-.529.247c-.182.198-.691.677-.691 1.654 0 .977.71 1.916.81 2.049.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.08.38-.058 1.171-.48 1.338-.943.164-.464.164-.86.114-.943-.049-.084-.182-.133-.38-.232z"/>
+                <path d="M13.601 2.326A7.854 7.854 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.933 7.933 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.898 7.898 0 0 0 13.6 2.326z"/>
               </svg>
             </button>
           </div>
