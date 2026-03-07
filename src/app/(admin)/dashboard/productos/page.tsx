@@ -124,7 +124,7 @@ export default function AdminProductsPage() {
 
                 <div className="flex justify-between items-end mt-3">
                   <div>
-                    <p className="text-sm font-light text-[var(--brand-black)]">${product.price?.toFixed(2)}</p>
+                    <p className="text-sm font-light text-[var(--brand-black)]">Bs.{product.price?.toFixed(2)}</p>
                     {product.stock > 0 && (
                       <p className="text-[9px] font-bold uppercase tracking-[0.1em] text-[var(--foreground)]/50 mt-0.5">
                         Stock: {product.stock}
