@@ -46,7 +46,7 @@ export function ProductCard({ product }: ProductCardProps) {
         </Link>
         
         <p className="text-[13px] font-bold text-[var(--brand-black)] mb-1.5">
-          ${Number(product.price).toFixed(2)}
+          Bs. {Number(product.price).toFixed(2)}
         </p>
 
         <p className="text-[10px] text-[var(--foreground)]/60 leading-relaxed line-clamp-2 mb-3">

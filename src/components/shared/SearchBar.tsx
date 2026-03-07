@@ -76,7 +76,7 @@ export function SearchBar({ onSearch }: SearchBarProps) {
   // Al hacer clic en una de las sugerencias (lleva al detalle del producto)
   const handleSelectOption = (slug: string) => {
     // Redirige al producto usando el SLUG de tu base de datos
-    router.push(`/producto/${slug}`) 
+    router.push(`/productos/${slug}`) 
     setSearchQuery('')
     setIsOpen(false)
     if (onSearch) onSearch()

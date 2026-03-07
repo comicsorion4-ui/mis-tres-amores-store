@@ -192,7 +192,7 @@ export default function AdminProductsPage() {
                     </span>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm font-light text-[var(--brand-black)]">
-                    ${product.price?.toFixed(2)}
+                    Bs.{product.price?.toFixed(2)}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
                     {product.stock > 0 ? (

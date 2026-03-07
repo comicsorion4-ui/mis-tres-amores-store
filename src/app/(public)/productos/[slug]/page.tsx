@@ -56,7 +56,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
             </h1>
             
             <p className="text-2xl font-light text-[var(--brand-black)] mb-8">
-              ${currentPrice.toFixed(2)}
+              Bs. {currentPrice.toFixed(2)}
             </p>
 
             <div className="w-12 h-px bg-[var(--accent-rose)] mb-8"></div>

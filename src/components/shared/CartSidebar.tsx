@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react' // 1. Importamos useEffect
 import Link from 'next/link'
 import { useCartStore } from '@/features/cart/store'
 
@@ -9,26 +9,51 @@ export function CartSidebar() {
   const { items, removeItem, updateQuantity, getTotal } = useCartStore()
 
   const totalItems = items.reduce((acc, item) => acc + item.quantity, 0)
+  const phoneNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER
 
   // ==========================================
-  // WHATSAPP NUMBER DESDE ENV
+  // LÓGICA PARA EL BOTÓN "ATRÁS"
   // ==========================================
-  const phoneNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER
+  useEffect(() => {
+    const handleBack = () => {
+      if (isOpen) {
+        setIsOpen(false);
+      }
+    };
+
+    if (isOpen) {
+      // Cuando se abre, añadimos un estado ficticio al historial
+      window.history.pushState({ drawerOpen: true }, '');
+      // Escuchamos el botón de atrás
+      window.addEventListener('popstate', handleBack);
+    } else {
+      // Si se cierra manualmente (botón X), limpiamos el evento
+      window.removeEventListener('popstate', handleBack);
+    }
+
+    return () => window.removeEventListener('popstate', handleBack);
+  }, [isOpen]);
+
+  // Función para cerrar manualmente y limpiar el historial
+  const closeSidebar = () => {
+    if (isOpen) {
+      setIsOpen(false);
+      // Si el usuario cierra con la "X", quitamos el estado extra del historial
+      if (window.history.state?.drawerOpen) {
+        window.history.back();
+      }
+    }
+  };
 
   const handleWhatsAppCheckout = () => {
     if (items.length === 0) return
-
     let message = "Hola *Mis tres amores* ✧, me encantaría realizar el siguiente pedido:\n\n"
-    
     items.forEach((item) => {
       message += `▪️ ${item.quantity}x ${item.title} - $${(item.price * item.quantity).toFixed(2)}\n`
     })
-
     message += `\n*Total a pagar:* $${getTotal().toFixed(2)}\n\n`
     message += "Quedo atenta/o a los detalles para el pago y el envío. ¡Muchas gracias! ✨"
-
     const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`
-    
     window.open(whatsappUrl, '_blank')
   }
 
@@ -42,13 +67,15 @@ export function CartSidebar() {
         {totalItems > 0 && <span className="absolute top-0 right-0 px-1.5 py-0.5 text-[8px] font-bold text-white bg-[var(--accent-rose)] rounded-full">{totalItems}</span>}
       </button>
 
-      {isOpen && <div className="fixed inset-0 bg-black/30 backdrop-blur-sm z-[60]" onClick={() => setIsOpen(false)} />}
+      {/* Actualizamos el onClick para usar closeSidebar */}
+      {isOpen && <div className="fixed inset-0 bg-black/30 backdrop-blur-sm z-[60]" onClick={closeSidebar} />}
 
       <div className={`fixed top-0 right-0 h-full w-full sm:w-[400px] bg-white shadow-2xl z-[70] transform transition-transform duration-500 ${isOpen ? 'translate-x-0' : 'translate-x-full'} flex flex-col`}>
         
         <div className="flex items-center justify-between px-6 py-5 border-b border-[var(--accent-champagne)]">
           <h2 className="text-lg font-serif italic tracking-wide">Tu Bolsa</h2>
-          <button onClick={() => setIsOpen(false)} className="text-gray-400">×</button>
+          {/* Actualizamos el onClick para usar closeSidebar */}
+          <button onClick={closeSidebar} className="text-gray-400 text-2xl">×</button>
         </div>
 
         <div className="flex-grow overflow-y-auto p-6 space-y-6 bg-[#fafafa]">
@@ -74,31 +101,17 @@ export function CartSidebar() {
                   <div className="flex items-center justify-between mt-2">
                     <div className="flex items-center border border-gray-200 bg-white">
                       <button onClick={() => updateQuantity(item.id, item.quantity - 1)} className="px-2 py-1 text-gray-400 hover:text-black">-</button>
-                      
-                      <span className="px-2 text-[10px] font-bold min-w-[1.5rem] text-center">
-                        {item.quantity}
-                      </span>
-
+                      <span className="px-2 text-[10px] font-bold min-w-[1.5rem] text-center">{item.quantity}</span>
                       <button 
                         disabled={item.quantity >= item.stock}
                         onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                        className={`px-2 py-1 transition-colors ${
-                          item.quantity >= item.stock 
-                            ? 'opacity-20 cursor-not-allowed' 
-                            : 'text-gray-400 hover:text-black'
-                        }`}
+                        className={`px-2 py-1 transition-colors ${item.quantity >= item.stock ? 'opacity-20 cursor-not-allowed' : 'text-gray-400 hover:text-black'}`}
                       >
                         +
                       </button>
                     </div>
-                    <p className="text-xs font-bold">${(item.price * item.quantity).toFixed(2)}</p>
+                    <p className="text-xs font-bold">Bs. {(item.price * item.quantity).toFixed(2)}</p>
                   </div>
-                  
-                  {item.quantity >= item.stock && (
-                    <p className="text-[8px] text-[var(--accent-rose)] font-bold uppercase tracking-tighter mt-1">
-                      Máximo stock disponible
-                    </p>
-                  )}
                 </div>
               </div>
             ))
@@ -109,9 +122,8 @@ export function CartSidebar() {
           <div className="p-6 border-t border-[var(--accent-champagne)] bg-white">
             <div className="flex justify-between items-center mb-4">
               <span className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Total</span>
-              <span className="text-lg font-bold">${getTotal().toFixed(2)}</span>
+              <span className="text-lg font-bold">Bs. {getTotal().toFixed(2)}</span>
             </div>
-            
             <button 
               onClick={handleWhatsAppCheckout}
               className="w-full flex justify-center items-center gap-3 py-4 bg-[var(--brand-black)] text-white text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-[#25D366] transition-all shadow-lg group"

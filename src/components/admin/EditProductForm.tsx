@@ -147,7 +147,7 @@ export default function EditProductForm({ product }: { product: any }) {
         <div className="grid grid-cols-2 gap-8">
           <div>
             <label className="block text-[9px] font-bold uppercase tracking-[0.2em] text-[var(--brand-black)] mb-2">
-              Precio ($)
+              Precio (Bs.)
             </label>
             <input 
               name="price" 

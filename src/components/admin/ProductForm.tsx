@@ -122,7 +122,7 @@ export function ProductForm({ categories }: ProductFormProps) {
         {/* Precio y Stock */}
         <div className="grid grid-cols-2 gap-8">
           <div>
-            <label className="block text-[9px] font-bold uppercase tracking-[0.2em] text-[var(--brand-black)] mb-2">Precio ($)</label>
+            <label className="block text-[9px] font-bold uppercase tracking-[0.2em] text-[var(--brand-black)] mb-2">Precio (Bs.)</label>
             <input 
               name="price" 
               type="number" 
